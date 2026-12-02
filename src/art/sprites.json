@@ -59,10 +59,20 @@
     "w": 130,
     "h": 254
   },
+  "student/hero-f-pungmul": {
+    "frames": 6,
+    "w": 122,
+    "h": 251
+  },
   "student/hero-f": {
     "frames": 6,
     "w": 123,
     "h": 252
+  },
+  "student/hero-m-pungmul": {
+    "frames": 6,
+    "w": 125,
+    "h": 259
   },
   "student/hero-m": {
     "frames": 6,

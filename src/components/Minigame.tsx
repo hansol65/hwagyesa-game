@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { frameFor, SPRITES, type Pose } from '../art/scene';
+import { frameFor, heroSprite, SPRITES, type Pose } from '../art/scene';
 import { stageOf, type GameState, type MinigameKind } from '../game/types';
 
 const BASE = import.meta.env.BASE_URL;
@@ -366,8 +366,8 @@ function Rhythm({ kind, game, spec, onEnd }: { kind: Exclude<MinigameKind, 'dodg
 
   const hits = res.filter((v) => v === 'hit').length;
   const recent = flash && now - flash.at < 400 ? flash : null;
-  const stage = stageOf(game.grade);
-  const hero = `${stage}/${game.gender === 'male' ? 'hero-m' : 'hero-f'}`;
+  // 풍물 칠 때는 풍물 옷을 입는다
+  const hero = heroSprite(game, kind === 'pungmul' ? 'pungmul' : undefined);
   const pose: Pose = recent
     ? recent.good
       ? kind === 'dance'
@@ -535,7 +535,7 @@ export function Minigame({
     return () => window.removeEventListener('keydown', onKey, true);
   });
 
-  const hero = `${stageOf(game.grade)}/${game.gender === 'male' ? 'hero-m' : 'hero-f'}`;
+  const hero = heroSprite(game, kind === 'pungmul' ? 'pungmul' : undefined);
 
   return (
     <div className={`minigame mg-${kind}`}>

@@ -314,6 +314,7 @@
       "pose": "hapjang"
     },
     "st-pungmul-practice": {
+      "outfit": "pungmul",
       "bg": "bell-yard"
     },
     "st-mentor": {
@@ -367,11 +368,13 @@
       ]
     },
     "st-lantern-first": {
+      "outfit": "pungmul",
       "bg": "lantern-street",
       "night": true,
       "pose": "run"
     },
     "st-lantern-lead": {
+      "outfit": "pungmul",
       "bg": "lantern-street",
       "night": true,
       "pose": "run"
@@ -380,6 +383,7 @@
       "bg": "lantern-temple"
     },
     "st-buddha-pungmul": {
+      "outfit": "pungmul",
       "bg": "lantern-temple"
     },
     "st-buddha-last": {

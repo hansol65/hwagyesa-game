@@ -29,7 +29,10 @@ type SceneDef = {
   kittens?: number;
   /** 대학생 간사 장면에 세우는 동생들: 어린이회(kid) 아이들이나 학생회(student) 후배들 */
   juniors?: { stage: 'kid' | 'student'; n: number; pose?: Pose };
+  /** 주인공이 갈아입는 옷. 그 단계에 <hero>-<outfit> 그림이 있을 때만 (없으면 평소 옷) */
+  outfit?: Outfit;
 };
+export type Outfit = 'pungmul';
 const DEFAULTS = scenes.defaults as Record<string, SceneDef>;
 const SCENES = scenes.scenes as Record<string, SceneDef>;
 export const SPRITES = sprites as Record<string, { frames: number; w: number; h: number }>;
@@ -37,6 +40,14 @@ export const SPRITES = sprites as Record<string, { frames: number; w: number; h:
 /** 어린이회(초1~6) → 학생회(중1~고3) → 대학생회(대1~4) */
 export function stageOf(grade: number): 'kid' | 'student' | 'university' {
   return grade <= 6 ? 'kid' : grade <= 12 ? 'student' : 'university';
+}
+
+/** 주인공 그림. 옷을 갈아입는 장면이면 그 옷 그림을, 그 단계 그림이 없으면 어린이회 그림을 쓴다 */
+export function heroSprite(game: Pick<GameState, 'grade' | 'gender'>, outfit?: Outfit): string {
+  const stage = stageOf(game.grade);
+  const name = game.gender === 'male' ? 'hero-m' : 'hero-f';
+  const options = [outfit && `${stage}/${name}-${outfit}`, `${stage}/${name}`, `kid/${name}`];
+  return options.find((k): k is string => !!k && !!SPRITES[k]) ?? `kid/${name}`;
 }
 
 const ROLE_SPRITE: Record<RelKey, string> = {
@@ -133,7 +144,7 @@ export function staging(opts: {
     night: def.night ?? base.night ?? false,
     cat: def.cat ? { n: catIndex(game), kittens: def.kittens ?? 0 } : undefined,
     actors: [
-      { key: 'hero', sprite: sp(game.gender === 'male' ? 'hero-m' : 'hero-f'), pose: heroPose },
+      { key: 'hero', sprite: heroSprite(game, def.outfit), pose: heroPose },
       // 다른 사람들은 기뻐하기·놀라기·울기를 따라 하지 않는다.
       // 아이가 울면 쌤과 선생님은 달래지 않고 더 단호해진다(화내기).
       ...cast.map((k) => {
