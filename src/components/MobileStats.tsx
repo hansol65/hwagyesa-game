@@ -28,7 +28,7 @@ export function MobileStats({ game, open, onToggle }: { game: GameState; open: b
         </p>
       )}
       <button className="textlink mstats-toggle" onClick={onToggle} aria-expanded={open}>
-        {open ? '수첩 접기' : '사람·출석 수첩'}
+        {open ? '수첩 접기' : '사람 수첩'}
         {open ? <ChevronUp className="tag-icon" size={14} strokeWidth={1.75} aria-hidden="true" /> : <ChevronDown className="tag-icon" size={14} strokeWidth={1.75} aria-hidden="true" />}
       </button>
     </div>

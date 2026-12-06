@@ -76,6 +76,9 @@ body {
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.6;
+  /* 한글은 낱자마다 줄이 바뀔 수 있다: 띄어쓰기에서만 바꾸고, 한 단어가 줄보다 길 때만 그 안에서 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
   caret-color: var(--seal);
   scrollbar-color: var(--rule) transparent;
   -webkit-font-smoothing: antialiased;
@@ -391,7 +394,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .coda p { font-size: 14px; color: var(--ink-faint); }
 
 /* 졸업사진: 장면과 달리 배경을 밝게 둔다. 찍히는 순간 하얗게 번쩍 */
-.grad-photo { margin: 30px 0 8px; cursor: default; }
+/* 사진이 기울어 있어서 모서리가 아래 제목에 닿지 않게 아래를 넉넉히 */
+.grad-photo { margin: 30px 0 clamp(36px, 6vw, 52px); cursor: default; }
 .grad-photo.is-ready { cursor: pointer; }
 .photo-frame {
   background: var(--print-paper); padding: 14px 14px 0; border-radius: 3px;
@@ -710,3 +714,35 @@ body { font-feature-settings: 'ss06'; letter-spacing: -0.005em; }
 .ending-lightbox .ending-names { flex-basis: 100%; margin: 6px 0 0; }
 /* 엔딩 제목: 붓글씨, 긴 제목도 두 줄 안에 */
 .diploma .ending-card h1 { font-family: var(--brush); font-weight: 400; letter-spacing: 0; font-size: clamp(36px, 5.2vw, 50px); line-height: 1.15; }
+
+/* ---------- 공유 카드·도전장 ---------- */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--seal) 35%, transparent); }
+.share-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--seal); border-radius: 4px; color: var(--seal); font-size: 15px; font-weight: 600; background: var(--paper); }
+.share-btn:hover { background: color-mix(in srgb, var(--seal) 10%, var(--paper)); }
+.share-btn:disabled { opacity: 0.6; cursor: progress; }
+.share-note { flex-basis: 100%; min-height: 1.4em; margin: 0; font-size: 13px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.challenge { display: flex; gap: 14px; align-items: center; margin: 22px 0 0; padding: 12px 14px; border: 1px solid var(--seal); border-radius: 4px; background: color-mix(in srgb, var(--seal) 6%, transparent); max-width: 36em; }
+.challenge img { flex: none; width: 96px; height: 64px; border-radius: 3px; image-rendering: pixelated; object-fit: cover; }
+.challenge p { display: grid; gap: 2px; margin: 0; }
+.ch-kicker { font-size: 12px; color: var(--seal); font-weight: 600; }
+.challenge strong { font-size: 16px; color: var(--ink); }
+.ch-sub { font-size: 13px; color: var(--ink-soft); }
+
+/* ---------- 한 마디 남기기 ---------- */
+.feedback { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); max-width: 36em; display: grid; gap: 12px; }
+.feedback .sub-h { margin: 0; }
+.fb-moods { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-mood { padding: 8px 14px; border: 1px solid var(--rule); border-radius: 999px; font-size: 15px; color: var(--ink-soft); background: var(--paper); }
+.fb-mood:hover { border-color: var(--ink-faint); }
+.fb-mood.on { border-color: var(--seal); background: var(--seal); color: var(--seal-text); }
+.fb-label { font-size: 13px; color: var(--ink-faint); }
+.feedback textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.6; resize: vertical; }
+.feedback textarea:focus-visible { outline: 2px solid var(--seal); outline-offset: 1px; }
+.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fb-err { font-size: 13px; color: var(--seal); }
+.fb-done { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--ink-soft); }
+
+/* 첫 화면: 소개 아래 한 줄 정보 */
+.start .lead + .lead { margin-top: 10px; color: var(--ink); }
+.start-facts { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.start-facts li { padding: 3px 10px; border: 1px solid var(--rule); border-radius: 999px; font-size: 13px; color: var(--ink-faint); }

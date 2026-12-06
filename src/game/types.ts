@@ -219,6 +219,8 @@ export interface GameState {
   friends: Record<FriendKey, string>;
   /** 이미 본 이벤트 id (이야기 이벤트는 한 번만, 행사는 안 본 버전 먼저) */
   seen: string[];
+  /** 앞선 몇 판에서 본 장면. 이번 판은 되도록 이것들을 피한다 (판마다 다른 이야기) */
+  pastSeen?: string[];
   /** 선택이 남긴 기억 표시 */
   flags: string[];
   traits: Traits;

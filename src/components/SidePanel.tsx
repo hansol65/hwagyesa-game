@@ -1,4 +1,4 @@
-import { openStats, attendRate } from '../game/engine';
+import { openStats } from '../game/engine';
 import { REL_KEYS, type GameState } from '../game/types';
 import { StatHex } from './StatHex';
 import { dreamOf } from '../game/dreams';
@@ -41,13 +41,6 @@ export function SidePanel({ game }: { game: GameState }) {
         </ul>
       </section>
       <section className="facts">
-        <div>
-          <span>법회 출석</span>
-          <b className="tabular">
-            {game.attendance.went}/{game.attendance.total}
-            {game.attendance.total > 0 && ` · ${Math.round(attendRate(game) * 100)}%`}
-          </b>
-        </div>
         {dreamOf(game.flags) && (
           <div>
             <span>나의 꿈</span>

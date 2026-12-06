@@ -3,7 +3,6 @@ import {
   computeEnding,
   decisiveMoments,
   openStats,
-  attendRate,
 } from "../game/engine";
 import { DREAMS, dreamOf, type DreamId } from "../game/dreams";
 import { CHAPTERS, shortGrade } from "../game/calendar";
@@ -17,13 +16,15 @@ import {
 } from "../game/types";
 import { useGame } from "../store";
 import { StatHex } from "./StatHex";
-import { AttendStamp, BrushLine } from "./Ink";
+import { BrushLine } from "./Ink";
 import { GradPhoto } from "./GradPhoto";
 import { Flashback } from "./Flashback";
 import { addEnding, EndingBook, endingArt, loadEndings } from "./EndingBook";
 import { ENDINGS } from "../game/engine";
 import { withEunNeun } from "../game/names";
 import { rollArchetypes, type ArchetypeId } from "../game/archetypes";
+import { ChallengeBanner, ShareButton } from "./ShareCard";
+import { Feedback } from "./Feedback";
 
 /** 시작 카드에 보여 줄 능력치 (리더십은 처음엔 숨어 있다) */
 const CARD_STATS: StatKey[] = ["health", "intellect", "charm", "mental", "faith"];
@@ -48,10 +49,20 @@ export function StartScreen() {
       <div className="sheet">
         <h1>매주 일요일</h1>
         <p className="lead">
-          초등학교 1학년, 처음 어린이법회에 왔어요.
+          초등학교 1학년 봄, 처음 절 어린이법회에 왔어요.
           <br />
-          일요일마다 무엇을 고르느냐에 따라 다른 어른이 돼요.
+          연등을 만들고, 캠프에서 밤새 떠들고, 회장 선거에 나가고,
+          대학생이 되면 이제 동생들을 맡아요.
         </p>
+        <p className="lead">
+          일요일마다 무엇을 고르느냐에 따라 10년 뒤 다른 어른이 돼요.
+        </p>
+        <ul className="start-facts">
+          <li>한 판 5분쯤</li>
+          <li>초등학생부터 대학생까지 다섯 장</li>
+          <li>엔딩 {ENDINGS.length}개</li>
+        </ul>
+        <ChallengeBanner owned={loadEndings()} />
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -195,29 +206,15 @@ function StatLine({ change }: { change: Partial<Record<StatKey, number>> }) {
   );
 }
 
-/** 한 해를 마치는 장: 출석 도장과 그해의 일기 */
+/** 한 장을 마치며: 그 시절의 일기 몇 줄과 스탯 변화만 짧게 */
 export function YearEnd({ game }: { game: GameState }) {
   const { nextYear } = useGame();
   const r = game.yearReport;
   if (!r) return null;
-  const tilts = [-6, 4, -2, 7, -4, 3, -7, 5];
   return (
     <section className="page year ink-in" aria-live="polite">
       <h2>{CHAPTERS[r.chapter].title} 시절을 마치며</h2>
       <BrushLine width={150} />
-      <ol
-        className="stamps"
-        aria-label={`일요일 법회 ${r.total}번 중 ${r.went}번 출석`}
-      >
-        {Array.from({ length: r.total }, (_, i) => (
-          <li key={i}>
-            <AttendStamp went={i < r.went} tilt={tilts[i % tilts.length]} />
-          </li>
-        ))}
-      </ol>
-      <p className="stamp-caption tabular">
-        일요일 법회 {r.total}번 중 {r.went}번 나갔어요.
-      </p>
       {r.highlights.length > 0 && (
         <ul className="diary">
           {r.highlights.map((h) => (
@@ -401,6 +398,7 @@ function EndingView({
             )}
           </p>
         )}
+        <ShareButton ending={ending} />
       </section>
 
       {moments.length > 0 && (
@@ -442,8 +440,6 @@ function EndingView({
             <dd>{TALENT[game.traits.talent]}</dd>
             <dt>늦게 피는 신앙</dt>
             <dd>{game.traits.lateFaith ? "있음" : "없음"}</dd>
-            <dt>법회 출석</dt>
-            <dd className="tabular">{Math.round(attendRate(game) * 100)}%</dd>
           </dl>
         </div>
       </div>
@@ -463,6 +459,7 @@ function EndingView({
         </button>
       </div>
       {book && <EndingBook owned={owned} current={ending.id} />}
+      <Feedback ending={ending.id} />
     </>
   );
 }

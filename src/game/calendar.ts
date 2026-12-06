@@ -3,7 +3,7 @@ import type { Slot, Stage } from './types';
 /**
  * 한 판은 다섯 장, 5분 안팎. 해마다 도는 일정 대신 시기마다 큰 장면만 남겼다.
  * 장면마다 학년(grade)이 붙어 있어서, 그 학년에 맞는 이야기가 나온다.
- * 'sunday'는 고른 프로그램이 바로 나오고, 'morning'은 "법회 갈까 말까" 갈림길이다.
+ * 'sunday'는 그날 법회 프로그램이 바로 나온다. (예전 'morning' "법회 갈까 말까" 갈림길은 뺐다)
  * event가 있으면 그 장면이 꼭 나온다.
  */
 export interface Chapter {
@@ -51,7 +51,7 @@ export const CHAPTERS: Chapter[] = [
       S(7, 4, '중1 일요일'),
       { kind: 'lantern', grade: 8, month: 5, label: '연등회 풍물' },
       { kind: 'vacation', grade: 8, month: 8, label: '방학 행사' },
-      { kind: 'morning', grade: 9, month: 10, label: '중3 일요일 아침' },
+      S(9, 10, '중3 가을'),
     ],
   },
   {
@@ -63,7 +63,7 @@ export const CHAPTERS: Chapter[] = [
       { kind: 'buddha', grade: 10, month: 5, label: '부처님오신날' },
       { kind: 'president', grade: 11, month: 3, label: '학생회장 선거' },
       S(11, 9, '고2 가을', 'cross-st'),
-      { kind: 'morning', grade: 12, month: 6, label: '고3 일요일 아침' },
+      S(12, 6, '고3 여름'),
       { kind: 'graduation', grade: 12, month: 2, label: '학생회 졸업식' },
     ],
   },

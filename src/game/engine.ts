@@ -74,6 +74,10 @@ const STORIES = [...(storiesData as unknown as GameEvent[]), ...asStudent(stStor
 
 /** 출석한 일요일에 프로그램 대신 이야기 이벤트가 나올 확률 (조건 맞는 게 있을 때) */
 const STORY_CHANCE = 0.5;
+/** 앞선 판에서 안 본 장면을 고를 확률 */
+const FRESH_CHANCE = 0.85;
+/** 지난 판에 본 '꼭 나오는 장면'(갈림길 말고)을 이번 판에 건너뛸 확률 */
+const SKIP_FORCED_CHANCE = 0.7;
 /** 기억 표시로 열린 '돌아오는 장면'이 나올 확률 */
 const CALLBACK_CHANCE = 0.85;
 /** 맡은 역할(학년 대표, 회장 등)의 장면이 그 주 프로그램 대신 나올 확률 */
@@ -123,7 +127,7 @@ function rollTraits(rng: Rng): Traits {
   };
 }
 
-export function newGame(name: string, gender: Gender, rng: Rng, archetype?: ArchetypeId): GameState {
+export function newGame(name: string, gender: Gender, rng: Rng, archetype?: ArchetypeId, pastSeen: string[] = []): GameState {
   const r = (base: number, spread: number) => Math.round(base + rng() * spread);
   const type = archetypeOf(archetype);
   // 고른 성향이 있으면 그 능력치에서 조금만 흔든다. 없으면 예전처럼 고르게 무작위
@@ -145,6 +149,7 @@ export function newGame(name: string, gender: Gender, rng: Rng, archetype?: Arch
     gender,
     friends: pickFriendNames(rng),
     seen: [],
+    pastSeen,
     // 이번 판의 고양이 (세 마리 중 하나)
     flags: [`cat:${1 + Math.floor(rng() * 3)}`, ...(type ? [`type:${type.id}`] : [])],
     traits,
@@ -259,12 +264,21 @@ function eligible(e: GameEvent, state: GameState): boolean {
   return true;
 }
 
-/** 최근에 안 본 것 우선, 그중에서도 한 번도 안 본 것 우선 */
+/** 앞선 판에서 본 장면이면 true */
+const seenBefore = (state: GameState, id: string) => !!state.pastSeen?.includes(id);
+
+/** 앞선 판에서 안 본 것이 있으면 대개 그것만 (가끔은 아는 장면도 다시 나온다) */
+function preferNew(pool: GameEvent[], state: GameState, rng: Rng): GameEvent[] {
+  const fresh = pool.filter((e) => !seenBefore(state, e.id));
+  return fresh.length && rng() < FRESH_CHANCE ? fresh : pool;
+}
+
+/** 최근에 안 본 것 우선, 그중에서도 이번 판에 안 본 것, 그중에서도 앞선 판에 안 본 것 우선 */
 function pickFresh(pool: GameEvent[], state: GameState, rng: Rng): GameEvent {
   const notRecent = pool.filter((e) => !state.recentPrograms.includes(e.id));
   const base = notRecent.length ? notRecent : pool;
   const unseen = base.filter((e) => !state.seen.includes(e.id));
-  return pick(unseen.length && rng() < 0.7 ? unseen : base, rng);
+  return pick(preferNew(unseen.length && rng() < 0.7 ? unseen : base, state, rng), rng);
 }
 
 function remember(state: GameState, id: string): GameState {
@@ -371,7 +385,9 @@ function prepareSlot(input: GameState, rng: Rng): GameState {
   let state: GameState = { ...input, grade: slot.grade };
   if (slot.event) {
     const forced = findEvent(slot.event);
-    if (forced && !state.seen.includes(forced.id)) {
+    // 갈림길(cross-)이 아닌 꼭 나오는 장면은, 지난 판에 봤으면 대개 건너뛰고 평범한 일요일로
+    const skip = forced && !forced.id.startsWith('cross-') && seenBefore(state, forced.id) && rng() < SKIP_FORCED_CHANCE;
+    if (forced && !skip && !state.seen.includes(forced.id)) {
       state = slot.kind === 'sunday' ? attendSunday(state, rng) : state;
       return withEvent(remember(state, forced.id), forced, rng);
     }
@@ -398,7 +414,7 @@ function prepareSlot(input: GameState, rng: Rng): GameState {
   const pool = slot.kind === 'may' ? [...ANNUAL.lantern, ...ANNUAL.buddha] : ANNUAL[slot.kind];
   const variants = pool.filter((e) => eligible(e, state));
   const unseen = variants.filter((e) => !state.seen.includes(e.id));
-  const event = pick(unseen.length ? unseen : variants, rng);
+  const event = pick(preferNew(unseen.length ? unseen : variants, state, rng), rng);
   return withEvent(remember(state, event.id), event, rng);
 }
 
@@ -435,7 +451,7 @@ function pickProgram(state: GameState, rng: Rng): { event: GameEvent; state: Gam
   // 예전 선택이 돌아오는 장면은 조건이 맞으면 거의 바로 나온다
   const callbacks = stories.filter((e) => e.requires?.flags?.length);
   if (callbacks.length && rng() < CALLBACK_CHANCE) {
-    const story = pick(callbacks, rng);
+    const story = pick(preferNew(callbacks, state, rng), rng);
     return { event: story, state: remember(base, story.id) };
   }
   // 학년 대표·회장처럼 지금 맡은 역할의 장면은 자주 나온다 (반복 가능)
@@ -447,7 +463,8 @@ function pickProgram(state: GameState, rng: Rng): { event: GameEvent; state: Gam
   }
   if (stories.length && rng() < STORY_CHANCE) {
     // 우는 이야기는 두 배로 잘 뽑힌다 (어린이회에선 우는 일이 많다)
-    const story = pick([...stories, ...stories.filter((e) => e.id.startsWith('story-cry'))], rng);
+    const pool = preferNew(stories, state, rng);
+    const story = pick([...pool, ...pool.filter((e) => e.id.startsWith('story-cry'))], rng);
     return { event: story, state: remember(base, story.id) };
   }
   const event = pickFresh(PROGRAMS.filter((e) => !e.requires?.flags?.length && eligible(e, state)), state, rng);

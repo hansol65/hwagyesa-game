@@ -7,6 +7,25 @@ import type { DreamId } from './game/dreams';
 
 const rng = Math.random;
 
+/** 앞선 판들에서 본 장면 (판마다 하나씩, 최근 두 판). 새 판은 이 장면들을 되도록 피한다 */
+const PAST_KEY = 'hwagyesa-past-runs';
+const PAST_RUNS = 2;
+function loadPastRuns(): string[][] {
+  try {
+    const v = JSON.parse(localStorage.getItem(PAST_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter(Array.isArray) : [];
+  } catch {
+    return [];
+  }
+}
+function savePastRun(seen: string[]) {
+  try {
+    localStorage.setItem(PAST_KEY, JSON.stringify([...loadPastRuns(), seen].slice(-PAST_RUNS)));
+  } catch {
+    /* 저장이 안 되면 다음 판도 처음처럼 */
+  }
+}
+
 interface Store {
   game: GameState | null;
   /** type: 시작할 때 고른 아이의 성향 */
@@ -28,14 +47,19 @@ export const useGame = create<Store>()(
   persist(
     (set) => ({
       game: null,
-      start: (name, gender, type) => set({ game: newGame(name, gender, rng, type) }),
+      start: (name, gender, type) => set({ game: newGame(name, gender, rng, type, loadPastRuns().flat()) }),
       choose: (index, played) => set((s) => (s.game ? { game: choose(s.game, index, rng, played) } : s)),
       next: () => set((s) => (s.game ? { game: advance(s.game, rng) } : s)),
       nextYear: () => set((s) => (s.game ? { game: startNextYear(s.game, rng) } : s)),
       toStudent: (dream) => set((s) => (s.game ? { game: enterStudent(s.game, rng, dream) } : s)),
       toUniversity: () => set((s) => (s.game ? { game: enterUniversity(s.game, rng) } : s)),
       fixEnding: (id) =>
-        set((s) => (s.game && !s.game.flags.some((f) => f.startsWith('ending:')) ? { game: { ...s.game, flags: [...s.game.flags, `ending:${id}`] } } : s)),
+        set((s) => {
+          if (!s.game || s.game.flags.some((f) => f.startsWith('ending:'))) return s;
+          // 한 판이 끝날 때 한 번: 이번 판에 본 장면을 다음 판을 위해 적어 둔다
+          savePastRun(s.game.seen);
+          return { game: { ...s.game, flags: [...s.game.flags, `ending:${id}`] } };
+        }),
       reset: () => set({ game: null }),
     }),
     {
