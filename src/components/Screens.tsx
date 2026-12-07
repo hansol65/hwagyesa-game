@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   computeEnding,
   decisiveMoments,
@@ -24,7 +24,7 @@ import { ENDINGS } from "../game/engine";
 import { withEunNeun } from "../game/names";
 import { rollArchetypes, type ArchetypeId } from "../game/archetypes";
 import { ChallengeBanner, ShareButton } from "./ShareCard";
-import { Feedback } from "./Feedback";
+import { FeedbackPopup } from "./Feedback";
 
 /** 시작 카드에 보여 줄 능력치 (리더십은 처음엔 숨어 있다) */
 const CARD_STATS: StatKey[] = ["health", "intellect", "charm", "mental", "faith"];
@@ -57,11 +57,6 @@ export function StartScreen() {
         <p className="lead">
           일요일마다 무엇을 고르느냐에 따라 10년 뒤 다른 어른이 돼요.
         </p>
-        <ul className="start-facts">
-          <li>한 판 5분쯤</li>
-          <li>초등학생부터 대학생까지 다섯 장</li>
-          <li>엔딩 {ENDINGS.length}개</li>
-        </ul>
         <ChallengeBanner owned={loadEndings()} />
         <form
           onSubmit={(e) => {
@@ -365,9 +360,10 @@ function EndingView({
   const dream = dreamOf(game.flags);
   const dreamDone = !!dream?.endings.includes(ending.id);
   const [moments] = useState(() => decisiveMoments(game, ending));
+  const cardRef = useRef<HTMLElement>(null);
   return (
     <>
-      <section className="ending-card" aria-labelledby="ending-title">
+      <section className="ending-card" aria-labelledby="ending-title" ref={cardRef}>
         <img
           className="ending-art"
           src={endingArt(ending.id)}
@@ -401,8 +397,6 @@ function EndingView({
         <ShareButton ending={ending} />
       </section>
 
-      {/* 엔딩을 본 바로 그 자리에서 한 마디: 아래로 내려가기 전에 보이게 */}
-      <Feedback ending={ending.id} />
 
       {moments.length > 0 && (
         <section className="moments" aria-labelledby="moments-h">
@@ -460,6 +454,7 @@ function EndingView({
           {owned.filter((id) => ENDINGS.some((e) => e.id === id)).length} /{" "}
           {ENDINGS.length}
         </button>
+        <FeedbackPopup ending={ending.id} after={cardRef} />
       </div>
       {book && <EndingBook owned={owned} current={ending.id} />}
     </>
