@@ -39,7 +39,8 @@ export function Feedback({ ending }: { ending?: string }) {
 
   return (
     <form className="feedback" onSubmit={send}>
-      <h3 className="sub-h">한 판 해 보니 어땠어요?</h3>
+      <h3 className="fb-title">한 판 해 보니 어땠어요?</h3>
+      <p className="fb-lead">한 번만 눌러 주셔도 다음 업데이트에 큰 힘이 돼요.</p>
       <div className="fb-moods" role="radiogroup" aria-label="한 판 해 본 느낌">
         {MOODS.map(([id, label]) => (
           <button

@@ -728,19 +728,28 @@ body { font-feature-settings: 'ss06'; letter-spacing: -0.005em; }
 .challenge strong { font-size: 16px; color: var(--ink); }
 .ch-sub { font-size: 13px; color: var(--ink-soft); }
 
-/* ---------- 한 마디 남기기 ---------- */
-.feedback { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); max-width: 36em; display: grid; gap: 12px; }
-.feedback .sub-h { margin: 0; }
+/* ---------- 한 마디 남기기: 엔딩 카드 바로 아래, 연등 금빛 상자로 눈에 띄게 ---------- */
+.feedback, .fb-done {
+  margin: 22px 0 8px; padding: 22px 24px; max-width: none;
+  border: 1px solid color-mix(in srgb, var(--lantern-gold) 70%, var(--rule)); border-radius: 4px;
+  background: color-mix(in srgb, var(--lantern-gold) 12%, var(--paper));
+}
+.feedback { display: grid; gap: 12px; }
+.fb-title { margin: 0; font-family: var(--serif); font-size: 20px; line-height: 1.35; }
+.fb-lead { margin: -6px 0 2px; font-size: 14px; color: var(--ink-soft); }
 .fb-moods { display: flex; flex-wrap: wrap; gap: 8px; }
-.fb-mood { padding: 8px 14px; border: 1px solid var(--rule); border-radius: 999px; font-size: 15px; color: var(--ink-soft); background: var(--paper); }
+.fb-mood { padding: 10px 18px; border: 1px solid var(--rule); border-radius: 999px; font-size: 16px; color: var(--ink); background: var(--paper); }
 .fb-mood:hover { border-color: var(--ink-faint); }
 .fb-mood.on { border-color: var(--seal); background: var(--seal); color: var(--seal-text); }
 .fb-label { font-size: 13px; color: var(--ink-faint); }
 .feedback textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.6; resize: vertical; }
 .feedback textarea:focus-visible { outline: 2px solid var(--seal); outline-offset: 1px; }
 .fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fb-row .share-btn { background: var(--seal); color: var(--seal-text); border-color: var(--seal); }
+.fb-row .share-btn:disabled { background: var(--paper); color: var(--ink-faint); border-color: var(--rule); opacity: 1; cursor: not-allowed; }
 .fb-err { font-size: 13px; color: var(--seal); }
-.fb-done { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--ink-soft); }
+.fb-done { font-size: 16px; color: var(--ink); }
+@media (max-width: 520px) { .feedback, .fb-done { padding: 18px 16px; } }
 
 /* 첫 화면: 소개 아래 한 줄 정보 */
 .start .lead + .lead { margin-top: 10px; color: var(--ink); }

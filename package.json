@@ -12,6 +12,7 @@
     "og": "tsx scripts/build-og.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.82.0",
     "pretendard": "^1.3.9",
     "react": "^18.3.1",

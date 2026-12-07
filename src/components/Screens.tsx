@@ -401,6 +401,9 @@ function EndingView({
         <ShareButton ending={ending} />
       </section>
 
+      {/* 엔딩을 본 바로 그 자리에서 한 마디: 아래로 내려가기 전에 보이게 */}
+      <Feedback ending={ending.id} />
+
       {moments.length > 0 && (
         <section className="moments" aria-labelledby="moments-h">
           <h3 className="sub-h" id="moments-h">
@@ -459,7 +462,6 @@ function EndingView({
         </button>
       </div>
       {book && <EndingBook owned={owned} current={ending.id} />}
-      <Feedback ending={ending.id} />
     </>
   );
 }
